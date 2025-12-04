@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install root dependencies (no-op if none)
+        run: npm install || true
+
+      - name: Install and build frontend-patient
+        working-directory: ./frontend-patient
+        run: |
+          npm install
+          npm run build
+
+      - name: Install and build frontend-providerpublic
+        working-directory: ./frontend-providerpublic
+        run: |
+          npm install
+          npm run build
+
+      - name: Install backend-patientauth deps
+        working-directory: ./backend-patientauth
+        run: npm install
+
+      - name: Install backend-providerpublic deps
+        working-directory: ./backend-providerpublic
+        run: npm install
+
+
